@@ -1,44 +1,63 @@
-# [Project name]
+# KNΛN PRIMƎ
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Multi-model AI race app — send a prompt and watch free OpenRouter models compete in parallel. The best response wins.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Workflow `artifacts/knan-prime: web` — Vite dev server for the frontend
+- `pnpm --filter @workspace/knan-prime run typecheck` — typecheck the app
+- No backend needed — the frontend calls OpenRouter directly
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Frontend: React 18 + Vite, plain CSS (no Tailwind), JetBrains Mono font
+- No backend, no DB — pure client-side app
+- All API calls go directly to `https://openrouter.ai/api/v1/chat/completions`
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+```
+artifacts/knan-prime/
+  src/
+    App.tsx              — main app, race logic, all inline components
+    index.css            — complete Matrix terminal dark theme
+    lib/
+      models.ts          — FAST_MODELS (5) and PRIME_MODELS (12), all :free
+      openrouter.ts      — SSE streaming via fetch
+    components/
+      TerminalGame.tsx   — canvas runner game (auto-shows during race)
+```
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- No backend: OpenRouter is called directly from the browser with the user's own API key
+- API key stored in `localStorage` only — never sent anywhere except OpenRouter
+- Race state uses `useRef` (modelResultsRef) alongside `useState` to avoid stale closures in concurrent async generators
+- Winner = model with the longest successful response (simple length heuristic)
+- Terminal Runner game appears when `isRacing=true` via CSS height transition, auto-hides when all models finish
+- Mode toggle (FAST / PRIMƎ) stored in `localStorage`
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **FAST mode**: 5 models race in parallel (Gemini Flash, Llama 4 Scout, DeepSeek V3, Qwen3 235B, Mistral Small)
+- **PRIMƎ mode**: 12 models race in parallel (all FAST + Llama 4 Maverick, Nemotron 70B, Phi-4, DeepSeek R1, Qwen3 30B, R1T Chimera, DeepHermes)
+- Live streaming race cards show each model's output as it streams
+- Terminal Runner mini-game plays during the race (tap to jump)
+- Expandable race results panel on assistant messages
+- Stop button aborts all in-flight requests
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Free models only (all model IDs end with `:free`)
+- Mobile-first, Telegram Mini App ready
+- Matrix terminal aesthetic: black bg (#050505), green (#00ff41), JetBrains Mono
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- The `modelResultsRef` must be kept in sync with `setModelResults` to safely read the latest content in async callbacks
+- Vite dev server binds to `PORT` env var (set by workflow config)
+- Do NOT add a proxy — OpenRouter supports CORS from browsers directly
 
 ## Pointers
 
