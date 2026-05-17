@@ -5,6 +5,7 @@ export interface Model {
   color: string;
 }
 
+// ─── FAST mode: 5 quick, reliable free models ─────────────────────────────────
 export const FAST_MODELS: Model[] = [
   {
     id: 'google/gemini-2.0-flash-exp:free',
@@ -38,6 +39,7 @@ export const FAST_MODELS: Model[] = [
   },
 ];
 
+// ─── PRIMƎ mode: 11 models (FAST + 6 more) ────────────────────────────────────
 export const PRIME_MODELS: Model[] = [
   ...FAST_MODELS,
   {
@@ -71,16 +73,10 @@ export const PRIME_MODELS: Model[] = [
     color: '#c0392b',
   },
   {
-    id: 'tngtech/deepseek-r1t-chimera:free',
-    name: 'R1T Chimera',
-    label: 'CHIMERA',
-    color: '#8e44ad',
-  },
-  {
-    id: 'nousresearch/deephermes-3-llama-3-8b:free',
-    name: 'DeepHermes 8B',
-    label: 'HERMES',
-    color: '#16a085',
+    id: 'google/gemma-3-27b-it:free',
+    name: 'Gemma 3 27B',
+    label: 'GEMMA',
+    color: '#0f9d58',
   },
 ];
 

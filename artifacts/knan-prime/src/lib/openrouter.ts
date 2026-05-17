@@ -1,5 +1,5 @@
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const APP_REFERER = 'https://knan-prime.app';
+const APP_REFERER = typeof window !== 'undefined' ? window.location.origin : 'https://knan-prime.app';
 const APP_TITLE = 'KNΛN PRIMƎ';
 
 export interface Message {
@@ -16,40 +16,61 @@ export interface StreamOptions {
   maxTokens?: number;
 }
 
-export async function* streamMessage(options: StreamOptions): AsyncGenerator<string, void, unknown> {
+export async function* streamMessage(
+  options: StreamOptions,
+): AsyncGenerator<string, void, unknown> {
   const { model, messages, apiKey, signal, temperature = 0.7, maxTokens = 2048 } = options;
 
-  if (!apiKey) throw new Error('No API key');
+  if (!apiKey) throw new Error('No API key configured');
 
-  const response = await fetch(OPENROUTER_API_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': APP_REFERER,
-      'X-Title': APP_TITLE,
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      stream: true,
-      temperature,
-      max_tokens: maxTokens,
-    }),
-    signal,
-  });
+  const payload = {
+    model,
+    messages,
+    stream: true,
+    temperature,
+    max_tokens: maxTokens,
+  };
+
+  console.log(`[OR] → ${model}`);
+
+  let response: Response;
+  try {
+    response = await fetch(OPENROUTER_API_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': APP_REFERER,
+        'X-Title': APP_TITLE,
+      },
+      body: JSON.stringify(payload),
+      signal,
+    });
+  } catch (fetchErr: unknown) {
+    const fe = fetchErr as Error;
+    if (fe.name === 'AbortError') throw fe;
+    console.error(`[OR] fetch failed for ${model}:`, fe.message);
+    throw new Error(`Network error: ${fe.message}`);
+  }
 
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    const msg = (err as any)?.error?.message || `API error ${response.status}`;
-    throw new Error(msg);
+    let errMsg = `HTTP ${response.status}`;
+    try {
+      const body = await response.json();
+      errMsg = body?.error?.message || body?.error || errMsg;
+    } catch {
+      // ignore JSON parse failure
+    }
+    console.error(`[OR] ${model} API error:`, errMsg);
+    throw new Error(errMsg);
   }
 
   const reader = response.body?.getReader();
-  if (!reader) throw new Error('No response body');
+  if (!reader) throw new Error('No response body stream');
 
   const decoder = new TextDecoder();
   let buffer = '';
+  let chunkCount = 0;
 
   try {
     while (true) {
@@ -58,7 +79,7 @@ export async function* streamMessage(options: StreamOptions): AsyncGenerator<str
 
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
+      buffer = lines.pop() ?? '';
 
       for (const line of lines) {
         const trimmed = line.trim();
@@ -67,13 +88,20 @@ export async function* streamMessage(options: StreamOptions): AsyncGenerator<str
 
         try {
           const json = JSON.parse(trimmed.slice(6));
-          const content = json.choices?.[0]?.delta?.content;
-          if (content) yield content;
+          // content can live in delta.content or delta.reasoning_content (thinking models)
+          const text: string | undefined =
+            json.choices?.[0]?.delta?.content ??
+            json.choices?.[0]?.delta?.reasoning_content;
+          if (text) {
+            chunkCount++;
+            yield text;
+          }
         } catch {
-          // skip invalid JSON lines
+          // malformed SSE line — skip
         }
       }
     }
+    console.log(`[OR] ✓ ${model} — ${chunkCount} chunks`);
   } finally {
     reader.releaseLock();
   }
