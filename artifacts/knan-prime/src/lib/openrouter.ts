@@ -1,6 +1,6 @@
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const APP_REFERER = typeof window !== 'undefined' ? window.location.origin : 'https://knan-prime.app';
-const APP_TITLE = 'KNΛN PRIMƎ';
+const APP_REFERER = 'https://knansallan.github.io/knan-prime';
+const APP_TITLE = 'KNAN PRIME';
 
 export interface Message {
   role: 'system' | 'user' | 'assistant';
@@ -21,7 +21,8 @@ export async function* streamMessage(
 ): AsyncGenerator<string, void, unknown> {
   const { model, messages, apiKey, signal, temperature = 0.7, maxTokens = 2048 } = options;
 
-  if (!apiKey) throw new Error('No API key configured');
+  const cleanKey = apiKey.trim().replace(/[^\x20-\x7E]/g, '');
+  if (!cleanKey || cleanKey.length < 10) throw new Error('No API key configured');
 
   const payload = {
     model,
@@ -33,16 +34,18 @@ export async function* streamMessage(
 
   console.log(`[OR] → ${model}`);
 
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${cleanKey}`,
+    'HTTP-Referer': APP_REFERER,
+    'X-Title': APP_TITLE,
+  };
+
   let response: Response;
   try {
     response = await fetch(OPENROUTER_API_URL, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': APP_REFERER,
-        'X-Title': APP_TITLE,
-      },
+      headers,
       body: JSON.stringify(payload),
       signal,
     });
@@ -58,10 +61,10 @@ export async function* streamMessage(
     try {
       const body = await response.json();
       errMsg = body?.error?.message || body?.error || errMsg;
+      console.error(`[OR] ${model} API error (${response.status}):`, JSON.stringify(body));
     } catch {
       // ignore JSON parse failure
     }
-    console.error(`[OR] ${model} API error:`, errMsg);
     throw new Error(errMsg);
   }
 
@@ -88,7 +91,6 @@ export async function* streamMessage(
 
         try {
           const json = JSON.parse(trimmed.slice(6));
-          // content can live in delta.content or delta.reasoning_content (thinking models)
           const text: string | undefined =
             json.choices?.[0]?.delta?.content ??
             json.choices?.[0]?.delta?.reasoning_content;
@@ -97,7 +99,7 @@ export async function* streamMessage(
             yield text;
           }
         } catch {
-          // malformed SSE line — skip
+          console.warn('[OR] SSE parse error, skipping line:', trimmed.slice(0, 80));
         }
       }
     }

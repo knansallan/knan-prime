@@ -259,9 +259,11 @@ function AssistantMessage({ message }: { message: ChatMessage }) {
 // ─── Main App ─────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const [apiKey, setApiKey] = useState<string>(
-    () => localStorage.getItem('knan_api_key') ?? '',
-  );
+  const [apiKey, setApiKey] = useState<string>(() => {
+    const envKey = (import.meta.env.VITE_OPENROUTER_API_KEY || '').trim().replace(/[^\x20-\x7E]/g, '');
+    if (envKey && envKey.length >= 10) return envKey;
+    return localStorage.getItem('knan_api_key') ?? '';
+  });
   const [mode, setMode] = useState<Mode>(
     () => (localStorage.getItem('knan_mode') as Mode) ?? 'fast',
   );

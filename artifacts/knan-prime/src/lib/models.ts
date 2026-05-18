@@ -5,78 +5,95 @@ export interface Model {
   color: string;
 }
 
-// ─── FAST mode: 5 quick, reliable free models ─────────────────────────────────
+// ─── FAST mode: 4 small fast models ───────────────────────────────────────────
 export const FAST_MODELS: Model[] = [
   {
-    id: 'google/gemini-2.0-flash-exp:free',
-    name: 'Gemini 2.0 Flash',
-    label: 'GEMINI',
-    color: '#4285f4',
-  },
-  {
-    id: 'meta-llama/llama-4-scout:free',
-    name: 'Llama 4 Scout',
+    id: 'meta-llama/llama-3.2-3b-instruct:free',
+    name: 'Llama 3.2 3B',
     label: 'LLAMA',
     color: '#1cc9b2',
   },
   {
-    id: 'deepseek/deepseek-chat-v3-0324:free',
-    name: 'DeepSeek V3',
-    label: 'DEEPSEEK',
-    color: '#ff6b35',
+    id: 'openai/gpt-oss-20b:free',
+    name: 'GPT OSS 20B',
+    label: 'GPT-OSS',
+    color: '#4285f4',
   },
   {
-    id: 'qwen/qwen3-235b-a22b:free',
-    name: 'Qwen3 235B',
-    label: 'QWEN',
-    color: '#e74c3c',
-  },
-  {
-    id: 'mistralai/mistral-small-3.1-24b-instruct:free',
-    name: 'Mistral Small 3.1',
-    label: 'MISTRAL',
-    color: '#f39c12',
-  },
-];
-
-// ─── PRIMƎ mode: 11 models (FAST + 6 more) ────────────────────────────────────
-export const PRIME_MODELS: Model[] = [
-  ...FAST_MODELS,
-  {
-    id: 'meta-llama/llama-4-maverick:free',
-    name: 'Llama 4 Maverick',
-    label: 'MAVERICK',
-    color: '#9b59b6',
-  },
-  {
-    id: 'nvidia/llama-3.1-nemotron-70b-instruct:free',
-    name: 'Nemotron 70B',
+    id: 'nvidia/nemotron-nano-9b-v2:free',
+    name: 'Nemotron Nano 9B',
     label: 'NEMOTRON',
     color: '#00d2ff',
   },
   {
-    id: 'microsoft/phi-4-reasoning-plus:free',
-    name: 'Phi-4 Reasoning+',
-    label: 'PHI-4',
-    color: '#27ae60',
+    id: 'z-ai/glm-4.5-air:free',
+    name: 'GLM-4.5 Air',
+    label: 'GLM',
+    color: '#f39c12',
+  },
+];
+
+// ─── PRIMƎ mode: 10 larger models ─────────────────────────────────────────────
+export const PRIME_MODELS: Model[] = [
+  {
+    id: 'deepseek/deepseek-v4-flash:free',
+    name: 'DeepSeek V4 Flash',
+    label: 'DEEPSEEK',
+    color: '#ff6b35',
   },
   {
-    id: 'deepseek/deepseek-r1:free',
-    name: 'DeepSeek R1',
-    label: 'R1',
+    id: 'meta-llama/llama-3.3-70b-instruct:free',
+    name: 'Llama 3.3 70B',
+    label: 'LLAMA-70B',
+    color: '#1cc9b2',
+  },
+  {
+    id: 'qwen/qwen3-coder:free',
+    name: 'Qwen3 Coder',
+    label: 'QWEN',
+    color: '#e74c3c',
+  },
+  {
+    id: 'google/gemma-4-31b-it:free',
+    name: 'Gemma 4 31B',
+    label: 'GEMMA',
+    color: '#0f9d58',
+  },
+  {
+    id: 'nvidia/nemotron-3-super-120b-a12b:free',
+    name: 'Nemotron Super 120B',
+    label: 'NEMOTRON-120B',
+    color: '#00d2ff',
+  },
+  {
+    id: 'openai/gpt-oss-120b:free',
+    name: 'GPT OSS 120B',
+    label: 'GPT-OSS-120B',
+    color: '#4285f4',
+  },
+  {
+    id: 'nousresearch/hermes-3-llama-3.1-405b:free',
+    name: 'Hermes 3 405B',
+    label: 'HERMES',
+    color: '#9b59b6',
+  },
+  {
+    id: 'arcee-ai/trinity-large-thinking:free',
+    name: 'Trinity Large Thinking',
+    label: 'TRINITY',
     color: '#e67e22',
   },
   {
-    id: 'qwen/qwen3-30b-a3b:free',
-    name: 'Qwen3 30B',
-    label: 'QWEN-30',
-    color: '#c0392b',
+    id: 'minimax/minimax-m2.5:free',
+    name: 'MiniMax M2.5',
+    label: 'MINIMAX',
+    color: '#27ae60',
   },
   {
-    id: 'google/gemma-3-27b-it:free',
-    name: 'Gemma 3 27B',
-    label: 'GEMMA',
-    color: '#0f9d58',
+    id: 'poolside/laguna-m.1:free',
+    name: 'Laguna M.1',
+    label: 'LAGUNA',
+    color: '#c0392b',
   },
 ];
 
